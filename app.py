@@ -1,4 +1,5 @@
 import base64
+import mimetypes
 import re
 from pathlib import Path
 
@@ -107,7 +108,7 @@ st.markdown(
         font-weight: 650;
         letter-spacing: 0.06em;
     }
-    .hobby-card {
+    .background-card {
         display: flex;
         align-items: flex-end;
         min-height: 190px;
@@ -119,7 +120,7 @@ st.markdown(
         overflow: hidden;
         transition: transform 180ms ease, border-color 180ms ease;
     }
-    .hobby-card:hover {
+    .background-card:hover {
         border-color: #8175ff;
         transform: translateY(-3px);
     }
@@ -155,15 +156,18 @@ st.markdown(
 )
 
 
-def render_hobby_card(title: str, description: str, image_name: str) -> None:
-    image_path = Path(__file__).parent / "assets" / "hobbies" / image_name
+def render_background_card(
+    title: str, description: str, image_folder: str, image_name: str
+) -> None:
+    image_path = Path(__file__).parent / "assets" / image_folder / image_name
     image_data = base64.b64encode(image_path.read_bytes()).decode("ascii")
+    image_type = mimetypes.guess_type(image_path.name)[0] or "application/octet-stream"
     st.markdown(
         f"""
-        <div class="hobby-card" role="img" aria-label="{title}: {description}"
+        <div class="background-card" role="img" aria-label="{title}: {description}"
              style="background-image:
              linear-gradient(180deg, rgba(8, 12, 20, 0.05), rgba(8, 12, 20, 0.72)),
-             url('data:image/webp;base64,{image_data}')">
+             url('data:{image_type};base64,{image_data}')">
             <div class="hobby-card-copy">
                 <div class="hobby-card-title">{title}</div>
                 <div class="hobby-card-description">{description}</div>
@@ -207,6 +211,13 @@ with title_column:
         """,
         unsafe_allow_html=True,
     )
+
+render_background_card(
+    "Future Mechanical Engineer & Programmer",
+    "Designing, building, and coding what's next.",
+    "profile",
+    "engineering-programming.jpg",
+)
 
 profile_tab, favorites_tab, impression_tab = st.tabs(
     ["👤 Profile", "🍜 Favorites", "💬 First impression"]
@@ -270,34 +281,61 @@ with profile_tab:
     ]
     for column, (title, description, image_name) in zip(hobby_columns, hobbies):
         with column:
-            render_hobby_card(title, description, image_name)
+            render_background_card(title, description, "hobbies", image_name)
+
+    st.subheader("Games I've Played")
+    game_columns = st.columns(3)
+    games = [
+        ("Rules of Survival", "Battle royale survival", "rules-of-survival.jpg"),
+        (
+            "Special Force Group 2",
+            "Tactical first-person shooter",
+            "special-force-group-2.jpg",
+        ),
+        ("Krunker.io", "Fast-paced browser FPS", "krunker.png"),
+    ]
+    for column, (title, description, image_name) in zip(game_columns, games):
+        with column:
+            render_background_card(title, description, "games", image_name)
 
 with favorites_tab:
-    food_column, music_column = st.columns(2)
-    with food_column:
-        with st.container(border=True):
-            st.subheader("Favorite food")
-            st.markdown("🌶️ **Buldak**")
-            st.markdown("🍲 **Adobo**")
-            st.markdown("🌭 **Corndog**")
-    with music_column:
-        with st.container(border=True):
-            st.subheader("Favorite music")
-            st.markdown("🎧 **“Risk It All”**")
-            st.caption("Bruno Mars · 30-second preview")
-            st.audio(
-                "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/61/fc/d7/"
-                "61fcd7e8-ea20-2f90-3672-09516cd050e6/"
-                "mzaf_12696195794831485731.plus.aac.p.m4a"
-            )
-            st.link_button(
-                "Open full song on Apple Music",
-                "https://music.apple.com/us/album/risk-it-all/1866732792?i=1866732797",
-            )
-            st.link_button(
-                "Search on Spotify",
-                "https://open.spotify.com/search/Risk%20It%20All%20Bruno%20Mars",
-            )
+    st.subheader("Favorite food")
+    food_columns = st.columns(3)
+    foods = [
+        ("🌶️ Buldak", "Cheesy carbonara noodles topped with egg", "buldak.jpg"),
+        ("🍲 Adobo", "Filipino chicken adobo with rice and egg", "adobo.jpg"),
+        ("🌭 Corndog", "Crispy battered hot dog", "corndog.jpg"),
+    ]
+    for column, (title, description, image_name) in zip(food_columns, foods):
+        with column:
+            render_background_card(title, description, "foods", image_name)
+
+    with st.container(border=True):
+        st.subheader("Favorite music")
+        st.markdown(
+            """
+            <div class="background-card" role="img"
+                 aria-label="Risk It All by Bruno Mars album artwork"
+                 style="background-image:
+                 linear-gradient(180deg, rgba(8, 12, 20, 0.12), rgba(8, 12, 20, 0.8)),
+                 url('https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e023eb8dc748f7efb1470f74395')">
+                <div class="hobby-card-copy">
+                    <div class="hobby-card-title">🎧 Risk It All</div>
+                    <div class="hobby-card-description">Bruno Mars · The Romantic</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.iframe(
+            "https://open.spotify.com/embed/track/5y2ijHECwFYWqcAHKTZgzD?utm_source=generator",
+            height=152,
+            alt="Spotify player for Risk It All by Bruno Mars",
+        )
+        st.link_button(
+            "Open in Spotify",
+            "https://open.spotify.com/track/5y2ijHECwFYWqcAHKTZgzD",
+        )
 
 with impression_tab:
     with st.container(border=True):
